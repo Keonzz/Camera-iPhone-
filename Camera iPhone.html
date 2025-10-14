@@ -1,0 +1,325 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>iPhone Camera Experience</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a1a1a 0%, #0d0d0d 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: white;
+        }
+        
+        .iphone-container {
+            position: relative;
+            width: 320px;
+            height: 650px;
+            background: black;
+            border-radius: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8),
+                        inset 0 0 50px rgba(0, 0, 0, 0.9);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .notch {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 180px;
+            height: 30px;
+            background: black;
+            border-bottom-left-radius: 20px;
+            border-bottom-right-radius: 20px;
+            z-index: 10;
+        }
+        
+        .camera-view {
+            flex: 1;
+            background: linear-gradient(45deg, #2a2a2a 0%, #1a1a1a 100%);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .camera-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                linear-gradient(rgba(255,255,255,0.1) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.1) 1px, transparent 1px);
+            background-size: 20px 20px;
+            opacity: 0.3;
+        }
+        
+        .camera-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            color: rgba(255, 255, 255, 0.7);
+        }
+        
+        .camera-content h2 {
+            font-size: 18px;
+            margin-bottom: 10px;
+            font-weight: 400;
+        }
+        
+        .camera-content p {
+            font-size: 14px;
+            opacity: 0.6;
+        }
+        
+        .camera-controls {
+            height: 120px;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+            position: relative;
+        }
+        
+        .mode-selector {
+            display: flex;
+            gap: 20px;
+        }
+        
+        .mode-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .mode-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        
+        .mode-btn.active {
+            background: white;
+            color: black;
+        }
+        
+        .shutter-btn {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background: white;
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            cursor: pointer;
+            position: relative;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 20px rgba(255, 255, 255, 0.3);
+        }
+        
+        .shutter-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 25px rgba(255, 255, 255, 0.4);
+        }
+        
+        .shutter-btn:active {
+            transform: scale(0.95);
+            background: #f0f0f0;
+        }
+        
+        .shutter-inner {
+            width: 62px;
+            height: 62px;
+            border-radius: 50%;
+            background: white;
+            margin: 0 auto;
+        }
+        
+        .bottom-controls {
+            display: flex;
+            justify-content: space-between;
+            padding: 0 20px 10px;
+            font-size: 12px;
+            opacity: 0.8;
+        }
+        
+        .flash-btn, .flip-btn {
+            padding: 8px 12px;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .flash-btn:hover, .flip-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        
+        .status-bar {
+            height: 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+            font-size: 12px;
+            opacity: 0.8;
+        }
+        
+        .time {
+            font-weight: 600;
+        }
+        
+        .icons {
+            display: flex;
+            gap: 12px;
+        }
+        
+        .icon {
+            width: 20px;
+            height: 20px;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 4px;
+        }
+        
+        .instructions {
+            text-align: center;
+            margin-top: 30px;
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 14px;
+            max-width: 400px;
+            line-height: 1.6;
+        }
+        
+        @media (max-width: 360px) {
+            .iphone-container {
+                width: 280px;
+                height: 580px;
+            }
+            
+            .notch {
+                width: 150px;
+                height: 25px;
+            }
+            
+            .shutter-btn {
+                width: 60px;
+                height: 60px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="iphone-container">
+        <div class="status-bar">
+            <div class="time">9:41</div>
+            <div class="icons">
+                <div class="icon"></div>
+                <div class="icon"></div>
+                <div class="icon"></div>
+            </div>
+        </div>
+        
+        <div class="notch"></div>
+        
+        <div class="camera-view">
+            <div class="camera-overlay"></div>
+            <div class="camera-content">
+                <h2>iPhone Camera Experience</h2>
+                <p>Click the shutter button to capture!</p>
+            </div>
+        </div>
+        
+        <div class="camera-controls">
+            <div class="mode-selector">
+                <div class="mode-btn active">1x</div>
+                <div class="mode-btn">2x</div>
+                <div class="mode-btn">0.5x</div>
+            </div>
+            
+            <div class="shutter-btn" id="shutterBtn">
+                <div class="shutter-inner"></div>
+            </div>
+            
+            <div class="mode-selector">
+                <div class="mode-btn">📷</div>
+                <div class="mode-btn">🎥</div>
+                <div class="mode-btn">🌙</div>
+            </div>
+        </div>
+        
+        <div class="bottom-controls">
+            <div class="flash-btn">⚡ Flash</div>
+            <div class="flip-btn">🔄 Flip</div>
+        </div>
+    </div>
+    
+    <div class="instructions">
+        <p>This is a simulated iPhone camera interface. In a real implementation, this would access your device's camera using the WebRTC API. For security reasons, camera access requires user permission and HTTPS.</p>
+    </div>
+
+    <script>
+        const shutterBtn = document.getElementById('shutterBtn');
+        const cameraContent = document.querySelector('.camera-content');
+        const modeBtns = document.querySelectorAll('.mode-btn');
+        
+        shutterBtn.addEventListener('click', function() {
+            // Simulate photo capture
+            cameraContent.innerHTML = '<h2>📸 Photo Captured!</h2><p>Processing image...</p>';
+            
+            // Reset after delay
+            setTimeout(() => {
+                cameraContent.innerHTML = '<h2>iPhone Camera Experience</h2><p>Click the shutter button to capture!</p>';
+            }, 2000);
+            
+            // Add visual feedback
+            this.style.transform = 'scale(0.95)';
+            this.style.backgroundColor = '#f0f0f0';
+            setTimeout(() => {
+                this.style.transform = '';
+                this.style.backgroundColor = 'white';
+            }, 100);
+        });
+        
+        modeBtns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                modeBtns.forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+        
+        // Update time
+        function updateTime() {
+            const now = new Date();
+            const timeStr = now.getHours().toString().padStart(2, '0') + ':' + 
+                           now.getMinutes().toString().padStart(2, '0');
+            document.querySelector('.time').textContent = timeStr;
+        }
+        
+        updateTime();
+        setInterval(updateTime, 60000);
+    </script>
+</body>
+</html>
+```
